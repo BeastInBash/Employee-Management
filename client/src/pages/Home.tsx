@@ -105,15 +105,16 @@ const Home = () => {
 
   const closed = !!taskWindow?.enabled && !taskWindow.open;
 
-  const openAdd = async () => {
-    // Re-check first, so a window that closed while the page sat open
-    // doesn't hand out a form that can only fail.
-    const current = await refreshTaskWindow();
-    if (current?.enabled && !current.open) {
-      toast.error(`Task submissions are closed. They open ${current.label}.`);
-      return;
-    }
+  const openAdd = () => {
+    // Open at once from the window we already have (waiting on the API here made
+    // the button look dead on a slow response), then re-check in the background
+    // and close the form if submissions closed while the page sat open.
     setIsFormOpen(true);
+    void refreshTaskWindow().then((current) => {
+      if (!current?.enabled || current.open) return;
+      setIsFormOpen(false);
+      toast.error(`Task submissions are closed. They open ${current.label}.`);
+    });
   };
 
   const toggle = async (task: Task) => {

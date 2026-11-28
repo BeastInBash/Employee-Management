@@ -38,16 +38,17 @@ const TaskDetails = () => {
   const closed = restricted && !taskWindow.open;
   const isOwnBoard = String(user.id) === String(memberId);
 
-  const openAdd = async () => {
-    // Re-check first, so a window that closed while the page sat open
-    // doesn't hand out a form that can only fail.
-    const current = await refreshTaskWindow();
-    if (current?.enabled && !current.open) {
-      toast.error(`Task submissions are closed. They open ${current.label}.`);
-      return;
-    }
+  const openAdd = () => {
+    // Open at once from the window we already have (waiting on the API here made
+    // the button look dead on a slow response), then re-check in the background
+    // and close the form if submissions closed while the page sat open.
     setEditing(null);
     setIsFormOpen(true);
+    void refreshTaskWindow().then((current) => {
+      if (!current?.enabled || current.open) return;
+      setIsFormOpen(false);
+      toast.error(`Task submissions are closed. They open ${current.label}.`);
+    });
   };
 
   const open = tasks.filter((t) => t.status !== "completed").length;
