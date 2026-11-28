@@ -79,6 +79,8 @@ export type ProjectTask = {
   completedAt: string | null;
   assignee: Person;
   tags?: string[];
+  /** Who added it; null on tasks from before this was recorded. */
+  createdBy?: { id: string; name: string } | null;
   /** Still in the outbox: shown already, not on the server yet (see lib/outbox). */
   pending?: boolean;
 };

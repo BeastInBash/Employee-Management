@@ -32,6 +32,7 @@ export type TaskDetail = {
   tags?: string[];
   project?: { id: string; name: string; color: string | null } | null;
   assignee?: { name: string };
+  createdBy?: { id: string; name: string } | null;
   pending?: boolean;
 };
 
@@ -99,6 +100,7 @@ export const TaskDetailDialog = ({
 
               <dl className="grid grid-cols-1 gap-x-6 gap-y-3 rounded-xl bg-surface/70 p-4 text-sm ring-1 ring-border/70 sm:grid-cols-2">
                 {task.assignee && <Fact label="Assignee">{task.assignee.name}</Fact>}
+                {task.createdBy && <Fact label="Assigned by">{task.createdBy.name}</Fact>}
                 {task.project && (
                   <Fact label="Project">
                     <Link

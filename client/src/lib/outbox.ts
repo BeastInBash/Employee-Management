@@ -263,7 +263,11 @@ type NewTaskFields = Pick<Task, "title" | "description" | "priority" | "memberId
 export function queueTask(
   userId: string,
   fields: NewTaskFields,
-  { scopes, extraBody = {} }: { scopes: string[]; extraBody?: Body },
+  {
+    scopes,
+    extraBody = {},
+    createdBy = null,
+  }: { scopes: string[]; extraBody?: Body; createdBy?: { id: string; name: string } | null },
 ): Task {
   const now = new Date();
   const status = fields.status ?? "todo";
@@ -282,6 +286,7 @@ export function queueTask(
       completedAt: status === "completed" ? now : null,
       project: null,
       tags,
+      createdBy,
     },
     body: {
       title: fields.title,

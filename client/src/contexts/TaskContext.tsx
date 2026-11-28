@@ -27,6 +27,8 @@ export type Task = {
   project?: { id: string; name: string; color: string | null } | null;
   /** Free-form labels (normalised like the API: lib/tags). */
   tags?: string[];
+  /** Who added it (the member, an admin or a project lead); null on tasks from before this was recorded. */
+  createdBy?: { id: string; name: string } | null;
   /** Still in the outbox: shown already, not on the server yet (see lib/outbox). */
   pending?: boolean;
 };
@@ -125,7 +127,7 @@ export const TaskProvider = ({ children }: { children: ReactNode }) => {
     }
     // Shown at once and sent in the background (lib/outbox): the id is made
     // here, so retries can't duplicate it and later edits can refer to it.
-    const created = queueTask(user.id, task, { scopes: ["own"] });
+    const created = queueTask(user.id, task, { scopes: ["own"], createdBy: { id: user.id, name: user.name } });
     setTasks((prev) => [...prev, created]);
     toast.success("Task added");
     return created;
