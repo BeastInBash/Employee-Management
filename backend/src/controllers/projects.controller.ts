@@ -508,6 +508,7 @@ export const unassignProjectTeam = async (req: Request, res: Response) => {
 export const taskWithAssigneeInclude = {
     member: { select: memberSummarySelect },
     project: { select: { id: true, name: true, color: true } },
+    createdBy: { select: { id: true, name: true } },
 } as const;
 
 type TaskWithAssignee = Prisma.TaskGetPayload<{ include: typeof taskWithAssigneeInclude }>;
@@ -598,6 +599,7 @@ export const createProjectTask = async (req: Request, res: Response) => {
                 dueDate: new Date(data.dueDate),
                 memberId: assigneeId,
                 projectId,
+                createdById: req.user!.userId,
                 createdAt: submittedAt,
                 ...(data.status === TaskStatus.completed && { completedAt: submittedAt }),
                 ...(data.tags && { tags: data.tags }),

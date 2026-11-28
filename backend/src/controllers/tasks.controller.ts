@@ -24,7 +24,11 @@ const taskWindowSelect = {
     taskWindowEnd: true,
 } as const;
 
-const taskProjectInclude = { project: { select: { id: true, name: true, color: true } } } as const;
+/** What every task response carries besides its own columns: its project chip and who added it. */
+const taskProjectInclude = {
+    project: { select: { id: true, name: true, color: true } },
+    createdBy: { select: { id: true, name: true } },
+} as const;
 
 /**
  * A task the client already created under this id (a retry from its outbox).
@@ -154,6 +158,7 @@ export async function createTask(req: Request, res: Response): Promise<void> {
                     priority: validatedData.priority,
                     dueDate: new Date(validatedData.dueDate),
                     memberId,
+                    createdById: req.user.userId,
                     createdAt: submittedAt,
                     ...(validatedData.tags && { tags: validatedData.tags }),
                     // A task can be finished before it reaches us (ticked while queued).
@@ -272,7 +277,7 @@ export async function getMemberTasks(req: Request, res: Response): Promise<void>
 
         const tasks = await prisma.task.findMany({
             where: { memberId: member.id },
-            include: { project: { select: { id: true, name: true, color: true } } },
+            include: taskProjectInclude,
             orderBy: { createdAt: "desc" },
         });
 
@@ -341,7 +346,7 @@ export async function updateTask(req: Request, res: Response): Promise<void> {
                 ...(validatedData.status !== undefined &&
                     validatedData.status !== TaskStatus.completed && { completedAt: null }),
             },
-            include: { project: { select: { id: true, name: true, color: true } } },
+            include: taskProjectInclude,
         });
 
         // ✅ Removed role check — always run for any completed task
