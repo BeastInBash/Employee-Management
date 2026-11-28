@@ -27,6 +27,8 @@ export type Task = {
   /** Set when the task belongs to a project. */
   project?: { id: string; name: string; color: string | null } | null;
   tags?: string[];
+  /** Who added it; null on tasks from before this was recorded. */
+  createdBy?: { id: string; name: string } | null;
   /** Still in the outbox: shown already, not on the server yet (see lib/outbox). */
   pending?: boolean;
 };
@@ -187,6 +189,7 @@ export const MemberProvider = ({ children }: { children: ReactNode }) => {
     const created = queueTask(user.id, task, {
       scopes: [`member:${task.memberId}`],
       extraBody: { userId: task.memberId },
+      createdBy: { id: user.id, name: user.name },
     });
     setTasks((prev) => [...prev, created]);
     toast.success("Task added");

@@ -61,7 +61,9 @@ src/
                             #   project tasks, your projects, weekly attendance + throughput
                             #   charts — from their tasks + GET /reports?scope=me
     MemberDetail.tsx        # admin view of one member: TaskBoard + assign/edit/delete
-    TaskDetails.tsx         # a member's own board ("/todos/:userId") + submission-hours pill
+    TaskDetails.tsx         # a member's own tasks ("/todos/:userId"): Calendar | Board tabs
+                            #   (calendar default, choice kept in localStorage `wz-my-tasks-view`)
+                            #   + submission-hours pill
     MembersDashboard.tsx    # monthly attendance calendar ("/attendance", or admin per-member)
     AdminPanel.tsx          # team attendance: Today + By month ("/admin/attendance")
     Projects.tsx            # project grid + filters + "New project"   ("/projects")
@@ -91,6 +93,8 @@ src/
                             #   ChangePasswordDialog,
                             #   VerifyEmailBanner (soft email-verification reminder)
     tasks/                  # TaskBoard (4 columns, inline status, gliding cards),
+                            #   TaskCalendar (month grid by the day a task was assigned; the
+                            #   picked day lists who assigned, completed at, time taken),
                             #   TaskFormDialog (add/edit, mirrors API validation),
                             #   TaskWindowPill (the member's submission hours)
     home/                   # Home dashboard cells: Tile/StatCell/TaskLine, TodayTile,

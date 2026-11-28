@@ -72,6 +72,21 @@ describe("POST /api/tasks (member)", () => {
     );
   });
 
+  it("records the member as the task's creator and returns who that is", async () => {
+    openWindow();
+    prismaMock.task.create.mockResolvedValue(makeTask() as any);
+    prismaMock.dailyAttendance.upsert.mockResolvedValue({} as any);
+
+    await request(app).post("/api/tasks").set("Authorization", authHeader(MEMBER)).send(validTask);
+
+    expect(prismaMock.task.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ createdById: MEMBER.userId }),
+        include: expect.objectContaining({ createdBy: { select: { id: true, name: true } } }),
+      }),
+    );
+  });
+
   describe("tags", () => {
     it("saves tags trimmed, without #, de-duplicated ignoring case", async () => {
       openWindow();
@@ -306,6 +321,10 @@ describe("POST /api/tasks (admin)", () => {
       .send({ ...validTask, userId: "member-user-id" });
 
     expect(res.status).toBe(201);
+    // The admin, not the member, is recorded as who assigned it.
+    expect(prismaMock.task.create).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ createdById: ADMIN.userId }) }),
+    );
     // Admin-created tasks never upsert attendance.
     expect(prismaMock.dailyAttendance.upsert).not.toHaveBeenCalled();
   });

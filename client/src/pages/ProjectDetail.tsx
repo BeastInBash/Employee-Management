@@ -740,6 +740,7 @@ const AddTaskDialog = ({
         createdAt: new Date().toISOString(),
         completedAt: null,
         tags,
+        createdBy: { id: user.id, name: user.name },
         assignee: person
           ? { id: person.id, userId: person.userId, name: person.name, email: person.email, jobTitle: person.jobTitle }
           : { id: assigneeId, userId: user.id, name: user.name, email: user.email, jobTitle: "" },
